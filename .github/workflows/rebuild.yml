@@ -1,0 +1,37 @@
+# Rebuilds the data weekly (QuranEnc asks republishers to keep translations up to date)
+# and on demand. Commits only when the content hash changes, so the app sees a new
+# manifest version only for real changes.
+name: Rebuild data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (09:00 Dhaka)
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and validate
+        run: python3 scripts/build.py
+      - name: Commit if changed
+        run: |
+          git config user.name "data-bot"
+          git config user.email "data-bot@users.noreply.github.com"
+          git add -A data manifest.json validation-report.json sources/quranenc
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          git commit -m "data: rebuild $VERSION"
+          git push
+      - name: Publish release bundle
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+          gh release view "v$VERSION" >/dev/null 2>&1 || \
+            gh release create "v$VERSION" dist/quran-wbw-data.zip manifest.json --title "Data $VERSION" --notes "Automated rebuild"
