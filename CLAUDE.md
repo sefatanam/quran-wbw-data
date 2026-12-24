@@ -127,6 +127,9 @@ The owner decided (Dec 21, 2026): **never generate or transliterate uccharon** w
 script or any rule table. Uccharon comes only from an existing trusted source whose owner has
 given written permission. No such permission exists yet, so the `uccharon_bn` layer stays empty.
 
+Owner decision (Dec 24, 2026): until a Bangla uccharon source gives permission, the app shows the
+Latin transliteration (`words[].translit_en`) in Bangla mode too. Never put it in `uccharon_bn`.
+
 Permission checklist (fetch nothing from these until the owner records a yes in
 `sources/wbw/_layers.json` with a link to the permission):
 
