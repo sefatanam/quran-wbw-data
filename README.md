@@ -32,7 +32,7 @@ meaning, Bangla uccharon) can be added as licences allow.
    git init && git add . && git commit -m "First data build"
    gh repo create quran-wbw-data --public --source . --push
    ```
-6. In the iOS app add the files in `ios/`, plus the `data` folder from the release zip and
+6. Follow `ios/README.md`. In short: in the iOS app add the files in `ios/`, plus the `data` folder from the release zip and
    `manifest.json` for first launch.
 7. Publish an update: run the build, commit, push. `manifest.json` changes version only when the
    data changed. The weekly GitHub Action does the same automatically.
