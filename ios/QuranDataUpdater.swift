@@ -11,22 +11,29 @@ struct DataManifest: Codable {
     let schema: Int
     let version: String
     let files: [FileEntry]
+    let layers: Layers?
+
+    struct Layers: Codable { let translation: [String: Translation]? }
+    struct Translation: Codable { let title: String?; let version: String? }
 }
 
 actor QuranDataUpdater {
-    // Replace OWNER with your GitHub user name. jsDelivr mirrors public repos with a CDN:
-    // "https://cdn.jsdelivr.net/gh/OWNER/quran-wbw-data@main/" also works.
-    static let baseURL = URL(string: "https://raw.githubusercontent.com/OWNER/quran-wbw-data/main/")!
+    // The repo must be public. jsDelivr mirrors public repos with a CDN:
+    // "https://cdn.jsdelivr.net/gh/sefatanam/quran-wbw-data@main/" also works.
+    static let baseURL = URL(string: "https://raw.githubusercontent.com/sefatanam/quran-wbw-data/main/")!
     private let fm = FileManager.default
 
-    var dataDir: URL {
-        fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("QuranData", isDirectory: true)
+    static var dataDir: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("QuranData", isDirectory: true)
     }
+
+    private var dataDir: URL { Self.dataDir }
 
     func localManifest() -> DataManifest? {
         let url = dataDir.appendingPathComponent("manifest.json")
-        let fallback = Bundle.main.url(forResource: "manifest", withExtension: "json")
-        guard let data = try? Data(contentsOf: fm.fileExists(atPath: url.path) ? url : fallback!) else { return nil }
+        let bundled = Bundle.main.url(forResource: "manifest", withExtension: "json")
+        guard let source = fm.fileExists(atPath: url.path) ? url : bundled,
+              let data = try? Data(contentsOf: source) else { return nil }
         return try? JSONDecoder().decode(DataManifest.self, from: data)
     }
 

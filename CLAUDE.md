@@ -53,7 +53,8 @@ quran-wbw-data/
   sources/quranenc/<key>/NNN.json, _meta.json  # API responses cache (committed)
   sources/wbw/<layer>.json, _layers.json    # licensed word layers + their source/licence
   scripts/build.py  scripts/add_wbw_layer.py
-  ios/QuranDataUpdater.swift
+  ios/QuranDataUpdater.swift  QuranStore.swift  AyahView.swift  # app updater, loader, example views
+  LICENSE.md               # terms of each part
   .github/workflows/rebuild.yml             # weekly + manual rebuild
   tests/fixtures/
 ```

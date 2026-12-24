@@ -10,7 +10,7 @@ meaning, Bangla uccharon) can be added as licences allow.
 - `dist/quran-wbw-data.zip`: full bundle (also attached to each GitHub Release)
 - `scripts/build.py`: rebuilds everything and writes `validation-report.json`
 - `scripts/add_wbw_layer.py`: adds a licensed word-by-word layer
-- `ios/QuranDataUpdater.swift`: drop-in updater for the iOS app
+- `ios/`: updater, data loader and example ayah and credits views for the iOS app
 - `SOURCES.md`: every source checked, with licences
 
 ## Run it on your computer
@@ -32,8 +32,8 @@ meaning, Bangla uccharon) can be added as licences allow.
    git init && git add . && git commit -m "First data build"
    gh repo create quran-wbw-data --public --source . --push
    ```
-6. In `ios/QuranDataUpdater.swift` replace OWNER with your GitHub user name; bundle `data/` and
-   `manifest.json` in the app for first launch.
+6. In the iOS app add the files in `ios/`, plus the `data` folder from the release zip and
+   `manifest.json` for first launch.
 7. Publish an update: run the build, commit, push. `manifest.json` changes version only when the
    data changed. The weekly GitHub Action does the same automatically.
    ```bash
@@ -45,6 +45,10 @@ meaning, Bangla uccharon) can be added as licences allow.
    python3 scripts/build.py --no-fetch
    ```
 9. To hand work to an AI agent, open this folder in Claude Code and say "Read AGENTS.md and continue".
+
+## Licences
+
+See `LICENSE.md`. The Quran text and translations keep their own terms.
 
 ## Credits
 
