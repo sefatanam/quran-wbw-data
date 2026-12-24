@@ -12,7 +12,7 @@ cannot read Arabic. Each ayah is shown as a reel. For every ayah and every word 
 | Layer | Field | Status |
 |---|---|---|
 | Arabic Uthmani (ayah + words) | `arabic` | Built by `scripts/build.py` from Tanzil |
-| Bangla ayah translation | `translation.bn` | Built from QuranEnc `bengali_zakaria` |
+| Bangla ayah translation | `translation.bn` | Built from QuranEnc `bengali_rwwad` |
 | English ayah translation | `translation.en` | Built from QuranEnc `english_saheeh` |
 | Bangla word meaning | `words[].bn` | **Blocked on permission**: see §4 and SOURCES.md |
 | English word meaning | `words[].en` | **Blocked on permission** (or GPL corpus): see §4 |
@@ -74,7 +74,8 @@ quran-wbw-data/
   with `key`, `title`, `version`, `last_update`.
 - Per surah: `GET https://quranenc.com/api/v1/translation/sura/{key}/{1..114}` →
   `result[]` with `sura`, `aya`, `arabic_text`, `translation`, `footnotes`.
-- Keys used: `bengali_zakaria`, `english_saheeh`. (Alternatives: `bengali_rowwad`.) Confirm the
+- Keys used: `bengali_rwwad`, `english_saheeh`. (`bengali_zakaria` was used in the first plan but
+  QuranEnc no longer listed it on Dec 24, 2026; the owner chose Rowwad.) Confirm the
   key exists in the list response before a full build; stop if it changed.
 - Conditions: no edits; credit QuranEnc and the translator; show the version; **keep updated**
   (the weekly workflow does this); no inappropriate ads next to the translation.
@@ -104,7 +105,7 @@ quran-wbw-data/
       "ayah": 1,
       "key": "1:1",
       "arabic": "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
-      "translation": { "bn": "…Zakaria text verbatim…", "en": "…Saheeh text verbatim…" },
+      "translation": { "bn": "…Rowwad text verbatim…", "en": "…Saheeh text verbatim…" },
       "footnotes": { "bn": "…" },
       "uccharon_bn": "বিসমিল্লা-হির রাহমা-নির রাহীম",
       "words": [

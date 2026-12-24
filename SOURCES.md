@@ -7,7 +7,7 @@ A GitHub repo's own licence covers its code, not data it copied from a stricter 
 | # | Source | What it has | Level | Format / access | Licence in plain words | Free app | Paid app | Use in this repo? |
 |---|---|---|---|---|---|---|---|---|
 | 1 | [Tanzil](https://tanzil.net/download) | Arabic Uthmani text | Ayah (words split by spaces) | TXT / XML download | Verbatim copy with credit and link to tanzil.net | Yes | Yes | **Yes**: Arabic layer |
-| 2 | [QuranEnc](https://quranenc.com/en/home/api) | Bangla (Abu Bakr Zakaria, Rowwad), English (Saheeh Intl), footnotes | Ayah | JSON API, SQLite, no key | No edits, credit QuranEnc + publisher, show version, keep updated, no inappropriate ads | Yes | Yes (no inappropriate ads) | **Yes**: ayah translations |
+| 2 | [QuranEnc](https://quranenc.com/en/home/api) | Bangla (Rowwad; Abu Bakr Zakaria no longer listed on Dec 24, 2026), English (Saheeh Intl), footnotes | Ayah | JSON API, SQLite, no key | No edits, credit QuranEnc + publisher, show version, keep updated, no inappropriate ads | Yes | Yes (no inappropriate ads) | **Yes**: ayah translations |
 | 3 | [Quran Foundation API v4](https://api-docs.quran.foundation/legal/developer-terms/) (quran.com) | Word-by-word Bangla + English, Latin transliteration, Uthmani words | Word | JSON API, OAuth2 developer account | Free; commercial allowed. Offline only via Content Sync, re-synced every 7 days. No public repo/package/data file | Yes, in app | Yes, in app | **No** (app fetches it itself) |
 | 4 | [QUL by Tarteel](https://qul.tarteel.ai/resources/translation/94) ([GitHub](https://github.com/TarteelAI/quranic-universal-library)) | Bengali wbw (resource 94), English wbw, English wbw transliteration | Word | JSON / SQLite, sign-in | Bengali wbw: "Permission required, all rights reserved"; its source is QuranWBW | After permission | After permission | After written permission |
 | 5 | [QuranWBW](https://github.com/marwan/quranwbw) ([qazasaz/quranwbw](https://github.com/qazasaz/quranwbw)) | Word-by-word in many languages incl. Bengali | Word | Private CDN, no download | No licence; permission request (issue 601) unanswered | Ask | Ask | No |
@@ -36,3 +36,13 @@ rate-limited); check them before relying on a repo.
 - **English word meanings**: same two routes, or the Quranic Arabic Corpus under GPL v3.
 - **Bangla uccharon**: only from an existing trusted source with written permission (rows 12, 16 and the AGENTS.md §6 checklist). Nothing is generated.
 - **Free vs paid** matters only for rows 6 to 9; rows 1 to 3 work either way.
+
+## Arabic text checks (Dec 24, 2026)
+
+- Tanzil Uthmani v1.1, downloaded with pause marks, sajdah signs, rub-el-hizb signs and tanween marks.
+- Tanzil's text file puts the Bismillah in front of ayah 1 of 112 surahs. The build separates it
+  (AGENTS.md 4.1); everything after it is verbatim. The source file itself is unchanged.
+- The build gives 77,433 words; Quran.com counts about 77,429. Check these ayat before merging a word
+  layer, because word positions can differ:
+  - Al Quran Cloud has one word fewer in 2:181, 8:6 and 13:37 (it joins "بَعْدَ مَا").
+  - QuranEnc has one word fewer in 15:7, 27:20 and 36:22.

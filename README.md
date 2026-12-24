@@ -49,6 +49,6 @@ meaning, Bangla uccharon) can be added as licences allow.
 ## Credits
 
 - Quran text: Tanzil Project, https://tanzil.net (Uthmani, verbatim).
-- Translations: QuranEnc.com. Bangla: Dr. Abu Bakr Muhammad Zakaria. English: Saheeh International.
+- Translations: QuranEnc.com. Bangla: Rowwad Translation Center. English: Saheeh International.
   Versions are recorded in `manifest.json`.
 - Word-by-word layers, when present, are credited in `sources/wbw/_layers.json`.

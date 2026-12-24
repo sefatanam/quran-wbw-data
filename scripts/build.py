@@ -3,7 +3,7 @@
 
 Layers this script builds (all allowed in a public repo, with credit):
   - Arabic Uthmani text, split into words      <- Tanzil (sources/tanzil/quran-uthmani.txt)
-  - Bangla ayah translation (Abu Bakr Zakaria) <- QuranEnc API
+  - Bangla ayah translation (Rowwad Center)    <- QuranEnc API
   - English ayah translation (Saheeh Intl)     <- QuranEnc API
 Optional word layers are merged by scripts/add_wbw_layer.py once you have
 permission for them (see SOURCES.md). Uses only the Python standard library.
@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "sources")
 DATA = os.path.join(ROOT, "data")
 QURANENC = "https://quranenc.com/api/v1"
-TRANSLATIONS = {"bn": "bengali_zakaria", "en": "english_saheeh"}
+TRANSLATIONS = {"bn": "bengali_rwwad", "en": "english_saheeh"}
 TOTAL_SURAHS, TOTAL_AYAT = 114, 6236
 # Ayat per surah (Hafs, 6236 total), used to check every source.
 AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
@@ -46,6 +46,26 @@ def split_words(text):
             continue
         words.append({"arabic": tok, "marks": pending}); pending = []
     return words
+
+def has_bismillah_prefix(text):
+    """True if the text starts with the Bismillah. Compares base letters only (95:1 and 97:1 carry a shadda)."""
+    letters = "".join(c for c in text if unicodedata.category(c) == "Lo")
+    return letters.startswith("\u0628\u0633\u0645\u0671\u0644\u0644\u0647\u0671\u0644\u0631\u062d\u0645")
+
+def split_header(s, a, text):
+    """Tanzil's text file puts the Bismillah in front of ayah 1 of every surah except 1 and 9.
+    It is not part of that ayah (AGENTS.md 4.1), so return (had_header, ayah text); the rest stays verbatim."""
+    if a == 1 and s not in (1, 9) and has_bismillah_prefix(text):
+        parts = text.split(" ", 4)
+        return True, parts[4] if len(parts) == 5 else ""
+    return False, text
+
+def write_tanzil_notice(path):
+    """Tanzil's terms: its copyright notice must accompany files derived from the text."""
+    with open(path, encoding="utf-8") as f:
+        notice = "".join(line for line in f if line.startswith("#"))
+    with open(os.path.join(DATA, "TANZIL-NOTICE.txt"), "w", encoding="utf-8") as f:
+        f.write(notice)
 
 def read_tanzil(path):
     ayat = {}
@@ -76,7 +96,9 @@ def fetch_quranenc(surahs, fetch):
         meta_path = os.path.join(d, "_meta.json")
         if fetch:
             lst = get_json(f"{QURANENC}/translations/list/{lang}")
-            meta = next((t for t in lst.get("translations", []) if t.get("key") == key), {})
+            meta = next((t for t in lst.get("translations", []) if t.get("key") == key), None)
+            if meta is None:
+                sys.exit(f"QuranEnc no longer lists '{key}' for {lang}; stop and check the source")
             json.dump(meta, open(meta_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             for s in surahs:
                 res = get_json(f"{QURANENC}/translation/sura/{key}/{s}")
@@ -93,8 +115,10 @@ def load_translation(key, s):
 
 def load_word_layers():
     """Word layers merged earlier by add_wbw_layer.py live in sources/wbw/<layer>.json."""
-    layers = {}
-    for fn in sorted(os.listdir(os.path.join(SRC, "wbw"))):
+    layers, wbw = {}, os.path.join(SRC, "wbw")
+    if not os.path.isdir(wbw):   # git does not keep the empty folder in a fresh clone
+        return layers
+    for fn in sorted(os.listdir(wbw)):
         if fn.endswith(".json") and not fn.startswith("_"):
             layers[fn[:-5]] = json.load(open(os.path.join(SRC, "wbw", fn), encoding="utf-8"))
     return layers
@@ -115,12 +139,15 @@ def main():
     surahs = [int(x) for x in args.surahs.split(",")] if args.surahs else list(range(1, 115))
     full = len(surahs) == 114
 
+    if not os.path.exists(args.tanzil):
+        sys.exit(f"missing {args.tanzil}: the owner downloads it from https://tanzil.net/download (AGENTS.md 4.1)")
     arabic = read_tanzil(args.tanzil)
     versions = fetch_quranenc(surahs, not args.no_fetch)
     layers = load_word_layers()
     report = {"errors": [], "warnings": [], "gaps": {}}
     os.makedirs(os.path.join(DATA, "surahs"), exist_ok=True)
-    total_words, total_ayat, combined = 0, 0, []
+    total_words, total_ayat, headers, combined = 0, 0, 0, []
+    write_tanzil_notice(args.tanzil)
 
     for s in surahs:
         trans = {lang: load_translation(key, s) for lang, key in TRANSLATIONS.items()}
@@ -129,7 +156,11 @@ def main():
             text = arabic.get((s, a))
             if text is None:
                 report["errors"].append(f"{s}:{a} missing in Tanzil text"); continue
+            had_header, text = split_header(s, a, text)
+            headers += had_header
             words = split_words(text)
+            if not words:
+                report["errors"].append(f"{s}:{a} has no Arabic words"); continue
             for i, w in enumerate(words, 1):
                 w_key = f"{s}:{a}:{i}"
                 w_out = {"position": i, "arabic": w["arabic"]}
@@ -162,6 +193,8 @@ def main():
         combined.append(doc)
 
     if full:
+        if headers not in (0, 112):   # all or none; anything else means the source format changed
+            report["errors"].append(f"Bismillah header found on {headers} surahs, expected 112")
         if total_ayat != TOTAL_AYAT:
             report["errors"].append(f"total ayat {total_ayat}, expected {TOTAL_AYAT}")
         if len(combined) != TOTAL_SURAHS:
@@ -177,16 +210,23 @@ def main():
     content_hash = hashlib.sha256("".join(f["sha256"] for f in files).encode()).hexdigest()[:16]
     mpath = os.path.join(ROOT, "manifest.json")
     old = json.load(open(mpath, encoding="utf-8")) if os.path.exists(mpath) else {}
-    version = old.get("version") if old.get("content_hash") == content_hash else datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M")
+    now = datetime.now(timezone.utc)
+    same = old.get("content_hash") == content_hash   # unchanged content -> identical manifest, no weekly commit
+    version = old["version"] if same else now.strftime("%Y.%m.%d.%H%M")
+    generated_at = old["generated_at"] if same else now.isoformat(timespec="seconds")
     bundle = os.path.join(ROOT, "dist", "quran-wbw-data.zip")
     if full:
         os.makedirs(os.path.dirname(bundle), exist_ok=True)
         with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
-            for f in files:
-                z.write(os.path.join(ROOT, f["path"]), f["path"])
+            for f in files + [{"path": "data/TANZIL-NOTICE.txt"}]:
+                info = zipfile.ZipInfo(f["path"])   # fixed date, so equal content gives an equal zip
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.external_attr = 0o644 << 16
+                with open(os.path.join(ROOT, f["path"]), "rb") as src:
+                    z.writestr(info, src.read())
     manifest = {
         "schema": 1, "version": version, "content_hash": content_hash,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": generated_at,
         "counts": {"surahs": len(combined), "ayat": total_ayat, "words": total_words},
         "layers": {"arabic": {"source": "Tanzil Quran Text (Uthmani)", "url": "https://tanzil.net"},
                    "translation": versions,
